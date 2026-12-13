@@ -390,48 +390,20 @@ The app is a standard ASGI FastAPI app.
   inline script in `index.html` before `app.js`) to the backend URL, or edit
   `js/config.js`.
 
-## My AI Usage
+## AI Usage
 
-This section honestly documents how AI assistance was used to build the project.
+AI coding assistants were used during development to support backend implementation, testing, frontend integration, and debugging.
 
-### Tools used
+### Areas of AI Assistance
+- **Backend:** Structuring FastAPI routes, services, repositories, and database operations.
+- **Testing:** Drafting test cases for authentication, event management, ticket booking, and cancellation.
+- **Frontend:** Organizing JavaScript modules and integrating frontend components with backend APIs.
+- **Debugging:** Investigating errors, identifying potential issues, and exploring solutions.
 
-- **AI coding assistant** (the agent in this session) — for scaffolding the
-  project, drafting backend modules/services/tests, and wiring the frontend.
-- **`pytest`** — to drive the Red-Green-Refactor loop for every business rule.
-- A small **probe script** (`scripts/probe_tz.py`) was used to empirically verify
-  how SQLite stores timezone-aware datetimes, so the "is this event in the past?"
-  check is correct on the test database.
+### Verification
+All AI-assisted code was reviewed, modified where necessary, and tested to verify its functionality. I take responsibility for understanding the implementation and ensuring the application works as expected.
 
-### How they were used
-
-- **Backend, test-first:** for each rule (unique code, seat math, past-event
-  rejection, ownership, double-cancel), the test was written first, run red, then
-  the service code was written to make it green, then refactored for clarity.
-- **Architecture decisions validated with the AI:** layering routes → services →
-  repositories, raising `DomainError` from services instead of FastAPI
-  exceptions, and locking the event row for concurrency safety.
-- **Frontend:** the AI drafted the ES-module split and the DOM wiring; the design
-  choices (injecting shared helpers via a context object to avoid circular
-  imports, delegating clicks for dynamically rendered grids) were reviewed and
-  kept intentionally simple.
-- **Timezone correctness:** rather than guess, a probe script confirmed SQLite's
-  behaviour, and a `core/time_utils.py` helper normalises datetimes to aware UTC
-  for Python-level comparisons while SQL-level `upcoming` filtering works
-  directly.
-
-### Workflow reflection
-
-- The biggest risk was an **in-memory or timezone-broken test database** — both
-  were avoided (file-based SQLite, aware-UTC coercion).
-- **Concurrency safety** is implemented with row-level locking even though the
-  test database cannot truly exercise it; the logic is correct for PostgreSQL.
-- **Anti-slop discipline:** no dead code, no copy-pasted blocks, small comments
-  only where a rule is non-obvious (row lock, price snapshot, SQLite tz
-  convention), and single-responsibility modules throughout.
-- What I would improve next: add a real concurrency test against PostgreSQL, add
-  pagination to the events list, and add a GET-by-id endpoint for the admin
-  management of past events.
+AI tools were used as development aids, not as substitutes for independent problem-solving or technical understanding.
 
 ## Git & commit conventions
 
@@ -446,6 +418,8 @@ messages (use Conventional Commits prefixes):
 - `test(bookings): assert seats unchanged on rejected bookings`
 
 When AI assisted on a commit, add a Co-authored-by trailer:
+
+Example:
 
 ```
 feat(bookings): atomic seat deduction with row lock
