@@ -1,0 +1,23 @@
+# Web framework + ASGI server
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+
+# Database
+SQLAlchemy==2.0.36
+# PostgreSQL driver (used when DATABASE_URL points at postgres). For local/test
+# runs a file-based SQLite database is used instead and this driver is unused.
+psycopg2-binary==2.9.10
+
+# Settings + validation
+pydantic==2.10.4
+pydantic-settings==2.7.0
+
+# Security
+passlib[bcrypt]==1.7.4
+bcrypt==4.2.1
+PyJWT==2.10.1
+
+# Testing
+pytest==8.3.4
+httpx==0.28.1
+email-validator

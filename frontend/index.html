@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="EventTix — book tickets for live concerts, conferences, sports and theatre. A fast, modern event discovery and ticketing platform." />
+  <meta name="theme-color" content="#6366f1" />
+  <title>EventTix · Event Ticket Booking</title>
+
+  <!-- Inter (premium typography; graceful fallback if offline) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Bootstrap 5 (CDN, pinned + SRI) -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+    crossorigin="anonymous"
+  />
+  <!-- Bootstrap Icons -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    rel="stylesheet"
+  />
+  <!-- Favicon (inline ticket) -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>🎟️</text></svg>" />
+  <!-- Custom design system layered on top of Bootstrap -->
+  <link href="css/styles.css" rel="stylesheet" />
+</head>
+<body>
+  <a class="visually-hidden-focusable skip-link" href="#main">Skip to content</a>
+
+  <!-- ===== Navbar ===== -->
+  <nav class="navbar navbar-expand-lg sticky-top app-navbar" aria-label="Primary">
+    <div class="container">
+      <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="#events" data-view="events">
+        <span class="brand-mark"><i class="bi bi-ticket-perforated-fill"></i></span>
+        <span>EventTix</span>
+      </a>
+      <button
+        class="navbar-toggler"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#navMenu"
+        aria-controls="navMenu"
+        aria-expanded="false"
+        aria-label="Toggle navigation"
+      >
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-1">
+          <li class="nav-item">
+            <a class="nav-link" href="#events" data-view="events"><i class="bi bi-grid-1x2-fill me-1"></i>Events</a>
+          </li>
+          <li class="nav-item" id="navBookings" hidden>
+            <a class="nav-link" href="#bookings" data-view="bookings"><i class="bi bi-bag-check-fill me-1"></i>My Bookings</a>
+          </li>
+          <li class="nav-item" id="navAdmin" hidden>
+            <a class="nav-link" href="#admin" data-view="admin"><i class="bi bi-shield-lock-fill me-1"></i>Admin</a>
+          </li>
+        </ul>
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+          <li class="nav-item">
+            <button class="btn btn-icon theme-toggle" id="themeToggle" type="button" aria-label="Toggle dark mode" title="Toggle theme">
+              <i class="bi bi-moon-stars-fill"></i>
+            </button>
+          </li>
+          <li class="nav-item" id="authArea"><!-- Filled by auth.js --></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main" class="container py-3 py-lg-5">
+    <!-- ===== Events view ===== -->
+    <section id="view-events" class="view">
+      <!-- Hero with search -->
+      <section class="hero">
+        <div class="hero-inner">
+          <span class="hero-eyebrow"><span class="pulse-dot"></span> Live booking · instant confirmation</span>
+          <h1 class="hero-title">Find your next <span class="grad">unforgettable</span> event</h1>
+          <p class="hero-sub">
+            Live concerts, conferences, sports and theatre — discover upcoming events, reserve seats in seconds,
+            and manage your bookings all in one place.
+          </p>
+
+          <form class="hero-search" id="heroSearchForm" role="search" novalidate>
+            <div class="hero-search-box">
+              <i class="bi bi-search"></i>
+              <input type="search" id="heroSearch" placeholder="Search events, artists or venues…" autocomplete="off" aria-label="Search events" />
+              <button class="btn btn-primary" type="submit"><i class="bi bi-search me-1"></i>Search</button>
+            </div>
+            <div class="hero-chips" id="heroChips"><!-- category quick chips --></div>
+          </form>
+
+          <div class="hero-cta-row">
+            <button class="btn btn-primary btn-lg" type="button" data-action="explore"><i class="bi bi-compass me-1"></i>Explore events</button>
+            <span class="hero-stat"><strong id="heroEventCount">—</strong> events live now</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Categories -->
+      <section class="section">
+        <div class="section-head">
+          <div>
+            <h2>Browse by category</h2>
+            <p class="section-sub">Pick what you love and jump straight in.</p>
+          </div>
+        </div>
+        <div class="cat-tiles" id="catTiles"><!-- rendered by events.js --></div>
+      </section>
+
+      <!-- Featured -->
+      <section class="section">
+        <div class="section-head">
+          <div>
+            <h2>Featured events</h2>
+            <p class="section-sub">Hand-picked highlights coming up soon.</p>
+          </div>
+          <span class="section-link" id="featuredViewAll">View all <i class="bi bi-arrow-right ms-1"></i></span>
+        </div>
+        <div class="featured-row" id="featuredRow"><!-- rendered by events.js --></div>
+      </section>
+
+      <!-- Filters + grid -->
+      <section class="section" id="eventsSection">
+        <div class="section-head">
+          <div>
+            <h2>Upcoming events</h2>
+            <p class="section-sub">Filter by name, venue, category, date or price.</p>
+          </div>
+          <span class="text-muted small" id="eventsCount"></span>
+        </div>
+
+        <div class="filter-card">
+          <div class="card-body">
+            <form id="searchForm" class="row g-3" novalidate>
+              <div class="col-12 col-md-6 col-lg-3">
+                <label class="form-label" for="f-name">Name</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-search"></i></span>
+                  <input class="form-control" id="f-name" name="name" placeholder="e.g. Jazz Night" />
+                </div>
+              </div>
+              <div class="col-12 col-md-6 col-lg-3">
+                <label class="form-label" for="f-venue">Venue</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-geo-alt"></i></span>
+                  <input class="form-control" id="f-venue" name="venue" placeholder="e.g. Arena" />
+                </div>
+              </div>
+              <div class="col-12 col-md-6 col-lg-3">
+                <label class="form-label" for="f-category">Category</label>
+                <select class="form-select" id="f-category" name="category">
+                  <option value="">All categories</option>
+                  <option>concert</option>
+                  <option>conference</option>
+                  <option>sports</option>
+                  <option>theatre</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-3 col-lg-3">
+                <label class="form-label" for="f-price-min">Min price (₹)</label>
+                <input class="form-control" id="f-price-min" name="price_min" type="number" min="0" step="0.01" placeholder="0" />
+              </div>
+              <div class="col-6 col-md-3 col-lg-3">
+                <label class="form-label" for="f-price-max">Max price (₹)</label>
+                <input class="form-control" id="f-price-max" name="price_max" type="number" min="0" step="0.01" placeholder="500" />
+              </div>
+              <div class="col-12 col-md-6 col-lg-3">
+                <label class="form-label" for="f-date-from">From</label>
+                <input class="form-control" id="f-date-from" name="date_from" type="datetime-local" />
+              </div>
+              <div class="col-12 col-md-6 col-lg-3">
+                <label class="form-label" for="f-date-to">To</label>
+                <input class="form-control" id="f-date-to" name="date_to" type="datetime-local" />
+              </div>
+              <div class="col-12 d-flex flex-wrap gap-2 justify-content-end mt-1">
+                <button type="button" class="btn btn-outline-secondary" id="searchReset"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset</button>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-funnel me-1"></i>Apply filters</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Loading skeleton -->
+        <div id="eventsLoading" class="events-grid" hidden>
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+        </div>
+
+        <div id="eventsGrid" class="events-grid"></div>
+        <div id="eventsEmpty" class="empty-state text-center" hidden>
+          <i class="bi bi-calendar-x fs-1 d-block mb-2 text-muted"></i>
+          <p class="fw-bold mb-1">No events match your filters</p>
+          <p class="text-muted small mb-3">Try widening your search or clearing the filters.</p>
+          <button class="btn btn-outline-primary btn-sm" id="emptyReset"><i class="bi bi-arrow-counterclockwise me-1"></i>Clear filters</button>
+        </div>
+      </section>
+    </section>
+
+    <!-- ===== Event details view ===== -->
+    <section id="view-details" class="view" hidden>
+      <button class="btn-back" data-view="events"><i class="bi bi-arrow-left"></i> Back to events</button>
+      <div id="detailsContent"><!-- rendered by events.js --></div>
+    </section>
+
+    <!-- ===== My Bookings view ===== -->
+    <section id="view-bookings" class="view" hidden>
+      <div class="section-head">
+        <div>
+          <h2>My bookings</h2>
+          <p class="section-sub">Your upcoming plans and booking history.</p>
+        </div>
+        <button class="btn btn-sm btn-outline-primary" id="refreshBookings"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button>
+      </div>
+
+      <!-- Booking summary stats -->
+      <div class="row g-3 mb-4" id="bookingsStats"></div>
+
+      <div class="card border-0" style="background: var(--et-surface); border: 1px solid var(--et-border) !important; border-radius: var(--et-radius);">
+        <div class="table-responsive">
+          <table class="table align-middle mb-0" id="bookingsTable">
+            <thead>
+              <tr>
+                <th>Event</th>
+                <th>Date</th>
+                <th class="text-center">Tickets</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody id="bookingsBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="bookingsEmpty" class="empty-state text-center py-5" hidden>
+        <i class="bi bi-inbox fs-1 d-block mb-2 text-muted"></i>
+        <p class="fw-bold mb-1">You have no bookings yet</p>
+        <p class="text-muted small mb-3">Browse events and reserve your seat in seconds.</p>
+        <button class="btn btn-primary btn-sm" data-view="events"><i class="bi bi-grid-1x2 me-1"></i>Browse events</button>
+      </div>
+    </section>
+
+    <!-- ===== Admin view ===== -->
+    <section id="view-admin" class="view" hidden>
+      <div class="section-head">
+        <div>
+          <h2>Admin dashboard</h2>
+          <p class="section-sub">Create, edit and manage event inventory.</p>
+        </div>
+        <span class="badge text-bg-warning"><i class="bi bi-person-badge me-1"></i>Administrator</span>
+      </div>
+
+      <!-- Stat cards -->
+      <div class="row g-3 mb-4" id="adminStats"></div>
+
+      <!-- Event form -->
+      <div class="card border-0 mb-4" style="background: var(--et-surface); border: 1px solid var(--et-border) !important; border-radius: var(--et-radius);">
+        <div class="card-body p-3 p-lg-4">
+          <div class="d-flex align-items-center mb-3">
+            <i class="bi bi-calendar-plus-fill text-primary me-2 fs-5"></i>
+            <h3 class="h6 mb-0 fw-bold" id="eventFormTitle">Create event</h3>
+          </div>
+          <form id="eventForm" class="row g-3" novalidate>
+            <input type="hidden" id="ef-id" />
+            <div class="col-12 col-md-6">
+              <label class="form-label" for="ef-code">Event code</label>
+              <input class="form-control" id="ef-code" name="event_code" required placeholder="e.g. JAZZ-2027-01" />
+              <div class="form-text">Unique identifier for this event.</div>
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label" for="ef-name">Name</label>
+              <input class="form-control" id="ef-name" name="name" required placeholder="e.g. Jazz Night Live" />
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label" for="ef-venue">Venue</label>
+              <input class="form-control" id="ef-venue" name="venue" required placeholder="e.g. Grand Arena" />
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label" for="ef-category">Category</label>
+              <select class="form-select" id="ef-category" name="category" required>
+                <option>concert</option>
+                <option>conference</option>
+                <option>sports</option>
+                <option>theatre</option>
+              </select>
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label" for="ef-datetime">Date &amp; time</label>
+              <input class="form-control" id="ef-datetime" name="event_datetime" type="datetime-local" required />
+            </div>
+            <div class="col-6 col-md-4">
+              <label class="form-label" for="ef-price">Ticket price (₹)</label>
+              <input class="form-control" id="ef-price" name="ticket_price" type="number" min="0" step="0.01" required placeholder="0.00" />
+            </div>
+            <div class="col-6 col-md-4">
+              <label class="form-label" for="ef-seats">Seats available</label>
+              <input class="form-control" id="ef-seats" name="seats_available" type="number" min="0" step="1" required placeholder="100" />
+            </div>
+            <div class="col-12 d-flex flex-wrap gap-2">
+              <button type="submit" class="btn btn-primary" id="eventFormSubmit"><i class="bi bi-plus-lg me-1"></i>Create event</button>
+              <button type="button" class="btn btn-outline-secondary" id="eventFormCancel" hidden><i class="bi bi-x-lg me-1"></i>Cancel edit</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Manage events -->
+      <div class="section-head">
+        <div><h2 class="h5 mb-0 fw-bold">Manage events</h2></div>
+      </div>
+      <div class="card border-0" style="background: var(--et-surface); border: 1px solid var(--et-border) !important; border-radius: var(--et-radius);">
+        <div class="table-responsive">
+          <table class="table align-middle mb-0" id="adminTable">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Name</th>
+                <th>Date</th>
+                <th>Price</th>
+                <th class="text-center">Seats</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="adminEmpty" class="empty-state text-center py-4" hidden>
+        <i class="bi bi-calendar-x fs-1 d-block mb-2 text-muted"></i>
+        <p class="fw-bold mb-0">No upcoming events to manage</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== Footer ===== -->
+  <footer class="app-footer border-top">
+    <div class="container py-4">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+        <div class="d-flex align-items-center gap-2 text-muted small">
+          <span class="brand-mark brand-mark-sm"><i class="bi bi-ticket-perforated-fill"></i></span>
+          <span><strong>EventTix</strong> · Event Ticket Booking System</span>
+        </div>
+        <span class="text-muted small">Built with FastAPI &amp; Bootstrap 5 · &copy; <span id="footerYear"></span></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===== Auth modal ===== -->
+  <div class="modal fade" id="authModal" tabindex="-1" aria-hidden="true" aria-labelledby="authModalTitle">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-auth">
+      <div class="modal-content">
+        <div class="modal-header border-0 pb-0">
+          <ul class="nav nav-pills gap-2" id="authTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button class="nav-link active" data-auth-tab="login" type="button" role="tab"><i class="bi bi-box-arrow-in-right me-1"></i>Login</button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" data-auth-tab="register" type="button" role="tab"><i class="bi bi-person-plus me-1"></i>Register</button>
+            </li>
+          </ul>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <h2 class="h5 fw-bold mb-1" id="authModalTitle">Welcome back</h2>
+          <p class="text-muted small mb-4" id="authModalSubtitle">Log in to book tickets and manage your bookings.</p>
+
+          <!-- Login form -->
+          <form id="loginForm" class="auth-form" novalidate>
+            <div class="mb-3">
+              <label class="form-label" for="loginEmail">Email</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                <input type="email" class="form-control" id="loginEmail" placeholder="you@example.com" autocomplete="email" required />
+              </div>
+              <div class="invalid-feedback">Please enter a valid email address.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="loginPassword">Password</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                <input type="password" class="form-control" id="loginPassword" minlength="8" autocomplete="current-password" required placeholder="At least 8 characters" />
+                <button class="btn btn-outline-secondary pw-toggle" type="button" aria-label="Show password"><i class="bi bi-eye"></i></button>
+              </div>
+              <div class="invalid-feedback">Password must be at least 8 characters.</div>
+            </div>
+            <button class="btn btn-primary w-100 btn-lg" type="submit" id="loginSubmit">
+              <span class="btn-label"><i class="bi bi-box-arrow-in-right me-1"></i>Login</span>
+              <span class="spinner-border spinner-border-sm btn-spinner" role="status" aria-hidden="true" hidden></span>
+            </button>
+          </form>
+
+          <!-- Register form -->
+          <form id="registerForm" class="auth-form" hidden novalidate>
+            <div class="mb-3">
+              <label class="form-label" for="registerEmail">Email</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                <input type="email" class="form-control" id="registerEmail" placeholder="you@example.com" autocomplete="email" required />
+              </div>
+              <div class="invalid-feedback">Please enter a valid email address.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="registerPassword">Password</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                <input type="password" class="form-control" id="registerPassword" minlength="8" autocomplete="new-password" required placeholder="At least 8 characters" />
+                <button class="btn btn-outline-secondary pw-toggle" type="button" aria-label="Show password"><i class="bi bi-eye"></i></button>
+              </div>
+              <div class="form-text">Use 8+ characters. Mix letters and numbers for a stronger password.</div>
+              <div class="invalid-feedback">Password must be at least 8 characters.</div>
+            </div>
+            <!-- Password strength meter -->
+            <div class="mb-3">
+              <label class="form-label small text-muted mb-1">Password strength</label>
+              <div class="strength-meter" aria-hidden="true">
+                <div class="strength-bar" id="strengthBar"></div>
+              </div>
+              <div class="form-text" id="strengthLabel">Enter a password to see its strength.</div>
+            </div>
+            <button class="btn btn-primary w-100 btn-lg" type="submit" id="registerSubmit">
+              <span class="btn-label"><i class="bi bi-person-plus me-1"></i>Create account</span>
+              <span class="spinner-border spinner-border-sm btn-spinner" role="status" aria-hidden="true" hidden></span>
+            </button>
+          </form>
+
+          <hr class="my-4" />
+          <p class="text-muted small text-center mb-0">
+            <i class="bi bi-shield-lock me-1"></i>Admin accounts are provisioned server-side. Register to get a standard user account.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Booking modal ===== -->
+  <div class="modal fade" id="bookModal" tabindex="-1" aria-hidden="true" aria-labelledby="bookModalTitle">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header border-0 pb-0">
+          <h2 class="modal-title h5 fw-bold" id="bookModalTitle">Book tickets</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <!-- Form view -->
+          <div id="bookFormWrap">
+            <div class="event-summary mb-3" id="bookModalMeta"></div>
+            <form id="bookForm" novalidate>
+              <label class="form-label fw-semibold" for="bookTickets">Number of tickets</label>
+              <div class="input-group input-group-lg ticket-stepper">
+                <button class="btn btn-outline-secondary" type="button" id="bookMinus" aria-label="Decrease tickets"><i class="bi bi-dash-lg"></i></button>
+                <input type="number" class="form-control text-center" id="bookTickets" min="1" value="1" required />
+                <button class="btn btn-outline-secondary" type="button" id="bookPlus" aria-label="Increase tickets"><i class="bi bi-plus-lg"></i></button>
+              </div>
+              <div class="form-text mt-2" id="bookModalSeats"></div>
+
+              <div class="price-breakdown">
+                <div class="pb-row"><span id="pb-tickets-label">1 ticket</span><span id="pb-subtotal">₹0.00</span></div>
+                <div class="pb-row pb-total"><span>Total</span><span id="bookModalTotal">₹0.00</span></div>
+              </div>
+
+              <button class="btn btn-primary w-100 btn-lg mt-3" type="submit" id="bookSubmit">
+                <span class="btn-label"><i class="bi bi-ticket-perforated me-1"></i>Confirm booking</span>
+                <span class="spinner-border spinner-border-sm btn-spinner" role="status" aria-hidden="true" hidden></span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Success view -->
+          <div id="bookSuccess" hidden>
+            <div class="success-check"><i class="bi bi-check-lg"></i></div>
+            <h3 class="success-title">Booking confirmed</h3>
+            <p class="success-sub" id="successSub">Your tickets are secured. Find them anytime in My Bookings.</p>
+            <div class="success-details" id="successDetails"></div>
+            <div class="success-actions">
+              <button class="btn btn-outline-secondary" type="button" id="successDone" data-bs-dismiss="modal">Done</button>
+              <button class="btn btn-primary" type="button" id="successBookings"><i class="bi bi-bag-check me-1"></i>View my bookings</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Add seats modal ===== -->
+  <div class="modal fade" id="seatsModal" tabindex="-1" aria-hidden="true" aria-labelledby="seatsModalTitle">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header border-0 pb-0">
+          <h2 class="modal-title h5 fw-bold" id="seatsModalTitle">Add seats</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <p class="text-muted small" id="seatsModalEvent"></p>
+          <form id="seatsForm" novalidate>
+            <label class="form-label fw-semibold" for="seatsInput">Seats to add</label>
+            <input type="number" class="form-control form-control-lg" id="seatsInput" min="1" step="1" value="1" required />
+            <div class="invalid-feedback">Enter a positive whole number.</div>
+            <button class="btn btn-primary w-100 btn-lg mt-3" type="submit" id="seatsSubmit">
+              <span class="btn-label"><i class="bi bi-plus-lg me-1"></i>Add seats</span>
+              <span class="spinner-border spinner-border-sm btn-spinner" role="status" aria-hidden="true" hidden></span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Confirm dialog modal ===== -->
+  <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true" aria-labelledby="confirmTitle">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content">
+        <div class="modal-header border-0 pb-0">
+          <h2 class="modal-title h6 fw-bold" id="confirmTitle">Are you sure?</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-0" id="confirmBody">This action cannot be undone.</p>
+        </div>
+        <div class="modal-footer border-0 pt-0">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-danger" id="confirmOk">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Toast notifications ===== -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Bootstrap JS bundle (CDN, pinned + SRI) -->
+  <script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"
+  ></script>
+  <!-- App entry (ES module) -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

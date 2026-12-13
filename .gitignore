@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+env/
+
+# Local databases (file-based SQLite for dev/test)
+*.db
+ticketing.db
+test_ticketing.db
+
+# Environment files (keep .env.example tracked)
+.env
+backend/.env
+
+# Node / frontend build artifacts (none expected for this static frontend)
+node_modules/
+dist/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+*.swp
