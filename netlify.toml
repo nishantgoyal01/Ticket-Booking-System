@@ -1,0 +1,4 @@
+# The site is a static frontend that lives in the frontend/ folder.
+# There is no build step; Netlify publishes the folder as-is.
+[build]
+  publish = "frontend"
